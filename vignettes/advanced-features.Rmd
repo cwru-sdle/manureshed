@@ -483,11 +483,11 @@ if (requireNamespace("tigris", quietly = TRUE)) {
   print(paste("Ohio watersheds:", nrow(ohio_watersheds)))
 }
 
-# Example: Using with nhdplusTools for watershed delineation
-if (requireNamespace("nhdplusTools", quietly = TRUE)) {
+# Example: Using with hydrogeofetch for watershed delineation
+if (requireNamespace("hydrogeofetch", quietly = TRUE)) {
   # Find watershed for a specific point
   point <- st_sfc(st_point(c(-83.0458, 42.3314)), crs = 4326)  # Detroit
-  watershed_info <- nhdplusTools::discover_nhdplus_id(point)
+  watershed_info <- hydrogeofetch::discover_nhdplus_id(point)
   
   # Filter results to this watershed
   if (!is.null(watershed_info$huc8)) {

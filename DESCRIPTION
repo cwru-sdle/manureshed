@@ -69,7 +69,7 @@ Imports:
     utils,
     tools
 Suggests:
-    nhdplusTools (>= 0.5.0),
+    hydrogeofetch (>= 2.0.0),
     RColorBrewer (>= 1.1.0),
     cowplot (>= 1.1.0),
     ggpubr (>= 0.4.0),

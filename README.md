@@ -99,7 +99,7 @@ devtools::install_github("cwru-sdle/manureshed")
 install.packages(c("ggplot2", "sf", "dplyr", "tidyr", "viridis"))
 
 # Optional packages for advanced features
-install.packages(c("tigris", "nhdplusTools", "igraph", "cowplot"))
+install.packages(c("tigris", "hydrogeofetch", "igraph", "cowplot"))
 ```
 
 ## 🚀 Quick Start
@@ -450,7 +450,7 @@ rlang
 install.packages(c(
   "viridis",      # Color schemes
   "tigris",       # US boundaries
-  "nhdplusTools", # Watershed tools
+  "hydrogeofetch", # Watershed tools
   "igraph",       # Network analysis
   "cowplot"       # Multi-panel plots
 ))
