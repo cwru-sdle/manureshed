@@ -337,7 +337,7 @@
     built_date = Sys.Date(),
     r_version = R.version.string,
     dependencies = c("sf", "dplyr", "ggplot2", "tidyr", "jsonlite", "rlang"),
-    suggested = c("nhdplusTools", "tigris", "viridis", "igraph", "cowplot"),
+    suggested = c("hydrogeofetch", "tigris", "viridis", "igraph", "cowplot"),
     data_sources = c("NuGIS", "EPA DMR", "USGS WBD", "US Census TIGER"),
     spatial_scales = c("county", "huc8", "huc2"),
     nutrients_supported = c("nitrogen", "phosphorus"),
