@@ -119,7 +119,7 @@ LBS_TO_KG <- 2.20462
 #' Conversion Factor: P2O5 to P
 #'
 #' @export
-P2O5_TO_P <- 0.436
+P2O5_TO_P <- 0.4364
 
 #' Convert Load Units to Tons
 #'
@@ -556,8 +556,10 @@ compare_analyses <- function(results1, results2, nutrient = "nitrogen") {
 
   # Add change columns
   comparison$Absolute_Change <- comparison$Year2_Count - comparison$Year1_Count
-  comparison$Percent_Change <- round(
-    (comparison$Year2_Count - comparison$Year1_Count) / comparison$Year1_Count * 100, 1
+  comparison$Percent_Change <- ifelse(
+    comparison$Year1_Count > 0,
+    round((comparison$Year2_Count - comparison$Year1_Count) / comparison$Year1_Count * 100, 1),
+    NA_real_
   )
 
   # Add years to column names

@@ -78,9 +78,13 @@ agri_process_nugis <- function(nugis_data, scale) {
   if (scale == "county") {
     # FIPS codes should be 5 digits
     clean_data$ID <- sprintf("%05d", as.numeric(clean_data$ID))
-  } else if (scale %in% c("huc8", "huc2")) {
-    # HUC codes - use existing format_huc8 function for consistency
+  } else if (scale == "huc8") {
+    # HUC8 codes - pad 7-digit codes to 8 digits
     clean_data$ID <- format_huc8(clean_data$ID)
+  } else if (scale == "huc2") {
+    # HUC2 codes - pad single-digit codes to 2 digits
+    huc2_chr <- trimws(as.character(clean_data$ID))
+    clean_data$ID <- ifelse(nchar(huc2_chr) == 1, paste0("0", huc2_chr), huc2_chr)
   }
 
   # Clean name column

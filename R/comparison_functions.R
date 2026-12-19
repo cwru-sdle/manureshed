@@ -322,7 +322,7 @@ extract_scenario_metrics <- function(result) {
     primary_data <- result$integrated$nitrogen
     n_sources <- sum(primary_data$combined_N_class == "Source", na.rm = TRUE)
     n_sinks <- sum(primary_data$combined_N_class %in% c("Sink_Deficit", "Sink_Fertilizer"), na.rm = TRUE)
-    n_balanced <- sum(primary_data$combined_N_class == "Balanced", na.rm = TRUE)
+    n_balanced <- sum(primary_data$combined_N_class %in% c("Balanced", "Within_Watershed", "Within_County"), na.rm = TRUE)
     n_excluded <- sum(primary_data$combined_N_class == "Excluded", na.rm = TRUE)
     total_surplus <- sum(primary_data$combined_N_surplus[primary_data$combined_N_class == "Source"], na.rm = TRUE)
     total_deficit <- abs(sum(primary_data$combined_N_surplus[primary_data$combined_N_class %in%
@@ -332,7 +332,7 @@ extract_scenario_metrics <- function(result) {
     ag_data <- result$agricultural
     n_sources <- sum(ag_data$N_class == "Source", na.rm = TRUE)
     n_sinks <- sum(ag_data$N_class %in% c("Sink_Deficit", "Sink_Fertilizer"), na.rm = TRUE)
-    n_balanced <- sum(ag_data$N_class == "Balanced", na.rm = TRUE)
+    n_balanced <- sum(ag_data$N_class %in% c("Balanced", "Within_Watershed", "Within_County"), na.rm = TRUE)
     n_excluded <- sum(ag_data$N_class == "Excluded", na.rm = TRUE)
     total_surplus <- sum(ag_data$N_surplus[ag_data$N_class == "Source"], na.rm = TRUE)
     total_deficit <- abs(sum(ag_data$N_surplus[ag_data$N_class %in%
@@ -345,7 +345,7 @@ extract_scenario_metrics <- function(result) {
   # Store agricultural-only metrics for reference
   n_sources_ag <- sum(ag_data$N_class == "Source", na.rm = TRUE)
   n_sinks_ag <- sum(ag_data$N_class %in% c("Sink_Deficit", "Sink_Fertilizer"), na.rm = TRUE)
-  n_balanced_ag <- sum(ag_data$N_class == "Balanced", na.rm = TRUE)
+  n_balanced_ag <- sum(ag_data$N_class %in% c("Balanced", "Within_Watershed", "Within_County"), na.rm = TRUE)
   total_surplus_ag <- sum(ag_data$N_surplus[ag_data$N_class == "Source"], na.rm = TRUE)
   total_deficit_ag <- abs(sum(ag_data$N_surplus[ag_data$N_class %in%
                                                   c("Sink_Deficit", "Sink_Fertilizer")], na.rm = TRUE))
@@ -356,7 +356,7 @@ extract_scenario_metrics <- function(result) {
     n_sources_combined <- sum(int_data$combined_N_class == "Source", na.rm = TRUE)
     n_sinks_combined <- sum(int_data$combined_N_class %in%
                               c("Sink_Deficit", "Sink_Fertilizer"), na.rm = TRUE)
-    n_balanced_combined <- sum(int_data$combined_N_class == "Balanced", na.rm = TRUE)
+    n_balanced_combined <- sum(int_data$combined_N_class %in% c("Balanced", "Within_Watershed", "Within_County"), na.rm = TRUE)
 
     total_surplus_combined <- sum(int_data$combined_N_surplus[
       int_data$combined_N_class == "Source"], na.rm = TRUE)
@@ -370,19 +370,18 @@ extract_scenario_metrics <- function(result) {
     total_deficit_combined <- NA
   }
 
-  # Create metrics data frame
-  # Create metrics data frame
+  # Create metrics data frame (surplus/deficit values are in US tons)
   metrics <- data.frame(
     n_sources = n_sources,
     n_sinks = n_sinks,
     n_balanced = n_balanced,
     n_excluded = n_excluded,
-    total_surplus_kg = total_surplus,
-    total_deficit_kg = total_deficit,
-    n_sources_ag = n_sources_ag,          # ADD
-    n_sinks_ag = n_sinks_ag,              # ADD
-    total_surplus_ag_kg = total_surplus_ag,  # ADD
-    total_deficit_ag_kg = total_deficit_ag,  # ADD
+    total_surplus_tons = total_surplus,
+    total_deficit_tons = total_deficit,
+    n_sources_ag = n_sources_ag,
+    n_sinks_ag = n_sinks_ag,
+    total_surplus_ag_tons = total_surplus_ag,
+    total_deficit_ag_tons = total_deficit_ag,
     has_wwtp = has_wwtp,
     total_units = nrow(ag_data),
     scale = result$parameters$scale,
@@ -414,10 +413,13 @@ create_comparison_summary <- function(comparison_data, metrics) {
       scenario = scenario$scenario,
       delta_sources = scenario$n_sources - base_scenario$n_sources,
       delta_sinks = scenario$n_sinks - base_scenario$n_sinks,
-      delta_surplus = scenario$total_surplus_kg - base_scenario$total_surplus_kg,
-      delta_deficit = scenario$total_deficit_kg - base_scenario$total_deficit_kg,
-      pct_change_sources = (scenario$n_sources - base_scenario$n_sources) /
-        base_scenario$n_sources * 100,
+      delta_surplus = scenario$total_surplus_tons - base_scenario$total_surplus_tons,
+      delta_deficit = scenario$total_deficit_tons - base_scenario$total_deficit_tons,
+      pct_change_sources = if (isTRUE(base_scenario$n_sources != 0)) {
+        (scenario$n_sources - base_scenario$n_sources) / base_scenario$n_sources * 100
+      } else {
+        NA_real_
+      },
       stringsAsFactors = FALSE
     )
 
@@ -480,23 +482,23 @@ create_comparison_plots <- function(comparison_data, metrics) {
       plot.title = ggplot2::element_text(size = 14, face = "bold")
     )
 
-  # 2. Surplus/Deficit comparison
-  surplus_data <- comparison_data[, c("scenario", "total_surplus_kg", "total_deficit_kg")]
+  # 2. Surplus/Deficit comparison (stored in US tons)
+  surplus_data <- comparison_data[, c("scenario", "total_surplus_tons", "total_deficit_tons")]
   surplus_long <- tidyr::pivot_longer(
     surplus_data,
-    cols = c("total_surplus_kg", "total_deficit_kg"),
+    cols = c("total_surplus_tons", "total_deficit_tons"),
     names_to = "type",
-    values_to = "amount_kg"
+    values_to = "amount_tons"
   )
 
   surplus_long$type <- factor(
     surplus_long$type,
-    levels = c("total_surplus_kg", "total_deficit_kg"),
+    levels = c("total_surplus_tons", "total_deficit_tons"),
     labels = c("Total Surplus", "Total Deficit")
   )
 
   plots$surplus_deficit <- ggplot2::ggplot(surplus_long,
-                                           ggplot2::aes(x = scenario, y = amount_kg/1000,
+                                           ggplot2::aes(x = scenario, y = amount_tons/1000,
                                                         fill = type)) +
     ggplot2::geom_bar(stat = "identity", position = "dodge") +
     ggplot2::scale_fill_manual(values = c(
@@ -506,7 +508,7 @@ create_comparison_plots <- function(comparison_data, metrics) {
     ggplot2::labs(
       title = "Total Nitrogen Surplus and Deficit by Scenario",
       x = "Scenario",
-      y = "Amount (Metric Tons)",
+      y = "Amount (Thousand US Tons)",
       fill = ""
     ) +
     ggplot2::theme_minimal() +
@@ -523,8 +525,16 @@ create_comparison_plots <- function(comparison_data, metrics) {
 
     pct_change <- data.frame(
       scenario = comparison_data$scenario[-1],
-      sources_pct = (comparison_data$n_sources[-1] - base_sources) / base_sources * 100,
-      sinks_pct = (comparison_data$n_sinks[-1] - base_sinks) / base_sinks * 100
+      sources_pct = if (isTRUE(base_sources != 0)) {
+        (comparison_data$n_sources[-1] - base_sources) / base_sources * 100
+      } else {
+        rep(NA_real_, nrow(comparison_data) - 1)
+      },
+      sinks_pct = if (isTRUE(base_sinks != 0)) {
+        (comparison_data$n_sinks[-1] - base_sinks) / base_sinks * 100
+      } else {
+        rep(NA_real_, nrow(comparison_data) - 1)
+      }
     )
 
     pct_long <- tidyr::pivot_longer(
