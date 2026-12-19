@@ -153,9 +153,10 @@ load_user_wwtp <- function(file_path, nutrient, column_mapping = NULL,
   message("Loading user WWTP ", nutrient, " data from: ", basename(file_path))
 
   # Read the file
-  if (skip_rows > 0) {
+  total_skip <- max(0L, as.integer(skip_rows) + as.integer(header_row) - 1L)
+  if (total_skip > 0L) {
     # Skip rows and read from header_row
-    raw_data <- utils::read.csv(file_path, skip = skip_rows + header_row - 1,
+    raw_data <- utils::read.csv(file_path, skip = total_skip,
                                 stringsAsFactors = FALSE, check.names = FALSE)
   } else {
     raw_data <- utils::read.csv(file_path, stringsAsFactors = FALSE, check.names = FALSE)
@@ -213,9 +214,9 @@ load_user_wwtp <- function(file_path, nutrient, column_mapping = NULL,
   # Add load data with unit conversion
   load_raw <- as.numeric(raw_data[[col_mapping$pollutant_load]])
 
-  # Convert to standard units (kg and tons)
-  load_kg <- convert_load_units(load_raw, load_units)
-  load_tons <- load_kg / KG_TO_TONS
+  # Convert to standard units (US tons and kg)
+  load_tons <- convert_load_units(load_raw, load_units)
+  load_kg <- load_tons * KG_TO_TONS
 
   # Set column names based on nutrient
   if (nutrient == "nitrogen") {
@@ -455,9 +456,10 @@ load_user_wwtp <- function(file_path, nutrient, column_mapping = NULL,
   message("Loading user WWTP ", nutrient, " data from: ", basename(file_path))
 
   # Read the file
-  if (skip_rows > 0) {
+  total_skip <- max(0L, as.integer(skip_rows) + as.integer(header_row) - 1L)
+  if (total_skip > 0L) {
     # Skip rows and read from header_row
-    raw_data <- utils::read.csv(file_path, skip = skip_rows + header_row - 1,
+    raw_data <- utils::read.csv(file_path, skip = total_skip,
                                 stringsAsFactors = FALSE, check.names = FALSE)
   } else {
     raw_data <- utils::read.csv(file_path, stringsAsFactors = FALSE, check.names = FALSE)
@@ -515,9 +517,9 @@ load_user_wwtp <- function(file_path, nutrient, column_mapping = NULL,
   # Add load data with unit conversion
   load_raw <- as.numeric(raw_data[[col_mapping$pollutant_load]])
 
-  # Convert to standard units (kg and tons)
-  load_kg <- convert_load_units(load_raw, load_units)
-  load_tons <- load_kg / KG_TO_TONS
+  # Convert to standard units (US tons and kg)
+  load_tons <- convert_load_units(load_raw, load_units)
+  load_kg <- load_tons * KG_TO_TONS
 
   # Set column names based on nutrient
   if (nutrient == "nitrogen") {
